@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+truth_report.html
+integrity_report.html
+truth_watch.config.json
+state/
+.DS_Store

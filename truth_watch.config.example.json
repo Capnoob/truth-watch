@@ -1,0 +1,43 @@
+{
+  "_comment": "A filled-in example for a hypothetical local-AI setup. Copy to truth_watch.config.json (or ~/.config/truth-watch/config.json) and replace with YOUR system's claims. Every key is optional — a missing key means that check audits nothing.",
+
+  "code_roots": ["~/projects/assistant", "~/Library/Application Support/Assistant"],
+  "code_exts": [".py", ".swift", ".sh", ".command", ".zsh", ".js", ".ts", ".json", ".plist"],
+  "state_dir": "~/.local/state/truth-watch",
+
+  "launchd_prefixes": ["com.example.assistant."],
+  "ports": [
+    {"port": 7788, "what": "the retrieval server", "owner": "com.example.assistant.retrieval"},
+    {"port": 8765, "what": "the local warm model server", "owner": "com.example.assistant.warm"}
+  ],
+
+  "models_config": "~/Library/Application Support/Assistant/models.json",
+  "warm_health_url": "http://127.0.0.1:8765/health",
+  "warm_owner_label": "com.example.assistant.warm",
+  "cloud_cli": "claude",
+  "cloud_vendors": ["anthropic", "openai"],
+  "local_backend_imports": ["my_local_backend"],
+  "resolver": {
+    "cmd": ["python3", "~/Library/Application Support/Assistant/model_resolver.py", "{role}", "--json"],
+    "roles_cmd": ["python3", "-c", "import json; print(json.dumps(['chat', 'summarize']))"]
+  },
+  "behavior_entrypoints": {
+    "chat": {
+      "module": "~/projects/assistant/chat_entry.py",
+      "entry": "m.chat([{\"role\": \"user\", \"content\": \"probe\"}], stream=False)",
+      "what": "chat_entry.chat() — the assistant's reasoning path"
+    }
+  },
+
+  "stale_bodies": ["~/projects/assistant/STATUS.md"],
+  "doc_path_checks": [
+    {"doc": "~/projects/assistant/SYSTEM.md", "prefixes": ["src/", "ops/"], "root": "~/projects/assistant"}
+  ],
+
+  "hf_hub": "~/.cache/huggingface/hub",
+  "orphan_min_mb": 500,
+  "feed_recent_min": 8,
+
+  "search_roots": ["~/projects"],
+  "never_enter": ["~/Private"]
+}
