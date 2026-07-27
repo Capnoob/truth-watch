@@ -1525,9 +1525,18 @@ def main() -> int:
     print(f"TRUTH WATCH — {rep['false_count']} false · {rep['unverified_count']} unverified · "
           f"{rep['confirmed_count']} confirmed  ({rep['checked']} claims)")
     if rep["checked"] == 0:
-        print("  nothing was audited: no config found, so this machine makes no claims I can "
-              "read.\n  Run `truth_watch.py --init` and describe what your system says about "
-              "itself.")
+        # Two different truths, and the difference matters in a tool about false claims:
+        # "no config found" was printed even when a config WAS found but described nothing
+        # probeable — this tool's own zero-state made a false claim. (Caught in the clean-
+        # directory ship test, on the second run after --init.)
+        if _CFG_PATH is None:
+            print("  nothing was audited: no config found, so this machine makes no claims "
+                  "I can read.\n  Run `truth_watch.py --init` and describe what your system "
+                  "says about itself.")
+        else:
+            print(f"  nothing was audited: read {_CFG_PATH.name}, but nothing it names "
+                  f"exists on this machine — placeholder values audit nothing.\n  Fill in "
+                  f"your system's real claims (see truth_watch.config.example.json).")
     if a.show or rep["false_count"]:
         print("─" * 78)
         for c in rep["claims"]:
